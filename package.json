@@ -1,0 +1,29 @@
+{
+  "name": "calibrate-cv",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "cf-typegen": "wrangler types",
+    "db:migrate:local": "wrangler d1 migrations apply calibrate-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply calibrate-db --remote",
+    "deploy": "vite build && wrangler deploy"
+  },
+  "dependencies": {
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.72.2",
+    "@cloudflare/vitest-pool-workers": "^0.23.0",
+    "@types/node": "^22.15.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.173.1"
+  }
+}

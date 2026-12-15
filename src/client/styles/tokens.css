@@ -1,0 +1,139 @@
+:root {
+  /* 1988 Japanese Arcade Cabinet / Neo-Vector CRT Palette */
+  --arcade-room: #080A16;
+  --arcade-bezel: #171C36;
+  --arcade-bezel-hi: #354175;
+  --arcade-bezel-mid: #1D2448;
+  --arcade-bezel-dark: #10142A;
+  --arcade-border: #050711;
+
+  --arcade-crt: #0B0E1D;
+  --arcade-crt-panel: #11162E;
+  --arcade-crt-inset: #161D3D;
+  --arcade-crt-border: #2A3566;
+  --arcade-crt-hover: #1D254D;
+
+  /* High-Contrast Arcade Signals */
+  --arcade-gold: #FFBE0B;
+  --arcade-gold-hi: #FFD45C;
+  --arcade-gold-dark: #B38100;
+  --arcade-gold-tint: rgba(255, 190, 11, 0.14);
+
+  --arcade-cyan: #00F0FF;
+  --arcade-cyan-hi: #66F7FF;
+  --arcade-cyan-dark: #0099A8;
+  --arcade-cyan-tint: rgba(0, 240, 255, 0.14);
+
+  --arcade-cherry: #FF2A6D;
+  --arcade-cherry-hi: #FF6B98;
+  --arcade-cherry-dark: #A81242;
+  --arcade-cherry-tint: rgba(255, 42, 109, 0.16);
+
+  --arcade-emerald: #2BFF88;
+  --arcade-emerald-hi: #7BFFB5;
+  --arcade-emerald-dark: #109E4E;
+  --arcade-emerald-tint: rgba(43, 255, 136, 0.14);
+
+  /* Ink & Rules */
+  --ink-primary: #F4F7FF;
+  --ink-muted: #93A1CC;
+  --ink-dim: #6674A3;
+  --ink-dark: #070914;
+
+  /* Hard Pixel Cabinet Shadows (Zero soft SaaS blurs, zero glassmorphism) */
+  --shadow-cabinet: inset 0 0 0 2px var(--arcade-bezel-hi),
+    0 8px 0 var(--arcade-border);
+  --shadow-crt-well: inset 0 0 0 2px var(--arcade-border);
+  --shadow-btn: 0 4px 0 var(--arcade-border),
+    inset 0 2px 0 rgba(255, 255, 255, 0.3);
+  --shadow-btn-sm: 0 3px 0 var(--arcade-border),
+    inset 0 2px 0 rgba(255, 255, 255, 0.24);
+  --shadow-card: 6px 6px 0 var(--arcade-border);
+
+  /* Typography */
+  --font-pixel: "Press Start 2P", ui-monospace, monospace;
+  --font-sans: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Cabinet Dimensions & Snappy Motion */
+  --radius-pixel: 3px;
+  --radius-btn: 4px;
+  --radius-cabinet: 6px;
+  --ease-arcade: cubic-bezier(0.2, 0.9, 0.3, 1);
+  --topbar-h: 50px;
+  --rail-h: 42px;
+  --footer-h: 34px;
+  --focus-ring: 0 0 0 2px var(--arcade-crt), 0 0 0 4px var(--arcade-gold);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: clip;
+  background-color: var(--arcade-room);
+  /* Authentic retro pixel dot-matrix arcade carpet/wall grid */
+  background-image: radial-gradient(#1E274E 1px, transparent 1px);
+  background-size: 16px 16px;
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.35;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.pixel {
+  font-family: var(--font-pixel);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

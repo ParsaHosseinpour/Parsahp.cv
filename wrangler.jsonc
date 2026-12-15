@@ -1,0 +1,50 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "calibrate-cv",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-08-14",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1
+    }
+  },
+  "routes": [
+    { "pattern": "parsahp.cv", "custom_domain": true },
+    { "pattern": "www.parsahp.cv", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/s/*", "/og/*"]
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "DAILY_DO",
+        "class_name": "DailyChallengeDO"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["DailyChallengeDO"]
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "calibrate-db",
+      "database_id": "301db236-04c9-475e-a5d4-04495f2833fa",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

@@ -1,0 +1,2503 @@
+/* CALIBRATE — 1988 Japanese Arcade Cabinet / Neo-Vector CRT Stylesheet
+   Bold phosphor CRT playfield, chunky 3D-extruded pushbuttons, LED level rail,
+   hex-bolted arcade cabinet bezel, and Collector's High-Score Result Card.
+   Zero glassmorphism, zero soft SaaS blurs, locked 100dvh viewport with overflow: clip. */
+
+.bench-root {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  width: 100%;
+  height: 100dvh;
+  overflow: clip;
+  background-color: var(--arcade-bezel);
+  color: var(--ink-primary);
+  position: relative;
+}
+
+/* Chunky arcade cabinet corner hex bolts (desktop cabinet frame) */
+.chassis-rivet {
+  display: none;
+  position: absolute;
+  width: 10px;
+  height: 9px;
+  background: linear-gradient(145deg, #4E5E9E 0%, #242E57 55%, #11162E 100%);
+  clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+  pointer-events: none;
+  z-index: 25;
+}
+
+.chassis-rivet::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  background-color: #161C38;
+  clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+}
+
+@media (min-width: 860px) {
+  .bench-root {
+    width: calc(100% - 28px);
+    max-width: 1220px;
+    height: calc(100dvh - 24px);
+    margin: 8px auto 16px;
+    border: 3px solid var(--arcade-border);
+    border-radius: var(--radius-cabinet);
+    box-shadow: var(--shadow-cabinet);
+  }
+
+  .chassis-rivet {
+    display: block;
+  }
+
+  .chassis-rivet--tl {
+    top: 6px;
+    left: 6px;
+  }
+
+  .chassis-rivet--tr {
+    top: 6px;
+    right: 6px;
+  }
+
+  .chassis-rivet--bl {
+    bottom: 6px;
+    left: 6px;
+  }
+
+  .chassis-rivet--br {
+    bottom: 6px;
+    right: 6px;
+  }
+}
+
+/* ============================================================================
+   0. Shared Arcade Primitives (Glowing LEDs, 3D Pushbuttons, Verdict Stamps)
+   ============================================================================ */
+
+.led-pip {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-block;
+  border: 1.5px solid var(--arcade-border);
+  transition: transform 140ms var(--ease-arcade), background-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.led-pip--hollow {
+  background-color: #0D1124;
+  border-color: #3B4982;
+}
+
+.led-pip--idle {
+  background-color: #536299;
+}
+
+.led-pip--active {
+  background-color: var(--arcade-gold);
+  box-shadow: 0 0 8px rgba(255, 190, 11, 0.85);
+}
+
+.led-pip--pass {
+  background-color: var(--arcade-emerald);
+  box-shadow: 0 0 8px rgba(43, 255, 136, 0.8);
+}
+
+.led-pip--operator {
+  background-color: var(--arcade-cyan);
+  box-shadow: 0 0 8px rgba(0, 240, 255, 0.8);
+}
+
+.led-pip--truth {
+  background-color: var(--arcade-cherry);
+  box-shadow: 0 0 8px rgba(255, 42, 109, 0.8);
+}
+
+.led-pip--gold {
+  background-color: var(--arcade-gold);
+  box-shadow: 0 0 8px rgba(255, 190, 11, 0.8);
+}
+
+.led-pip--pulse {
+  background-color: var(--arcade-cyan);
+  transform: scale(1.42);
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.95);
+}
+
+/* Chunky 3D-Extruded Arcade Pushbuttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 15px;
+  border-radius: var(--radius-btn);
+  border: 2px solid var(--arcade-border);
+  box-shadow: var(--shadow-btn);
+  font-family: var(--font-pixel);
+  font-size: 9.5px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  position: relative;
+  top: 0;
+  user-select: none;
+  transition: transform 70ms var(--ease-arcade), background-color 90ms ease,
+    box-shadow 70ms var(--ease-arcade), color 90ms ease;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 var(--arcade-border),
+    inset 0 2px 0 rgba(255, 255, 255, 0.36);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--arcade-border),
+    inset 0 2px 0 rgba(0, 0, 0, 0.25);
+}
+
+.btn:disabled {
+  background-color: #1A2142;
+  border-color: var(--arcade-border);
+  color: #5C6B9E;
+  box-shadow: 0 2px 0 var(--arcade-border);
+  transform: translateY(2px);
+}
+
+.btn-primary {
+  background-color: var(--arcade-cyan);
+  color: var(--ink-dark);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--arcade-cyan-hi);
+}
+
+.btn-gold {
+  background-color: var(--arcade-gold);
+  color: var(--ink-dark);
+}
+
+.btn-gold:hover:not(:disabled) {
+  background-color: var(--arcade-gold-hi);
+}
+
+.btn-emerald {
+  background-color: var(--arcade-emerald);
+  color: var(--ink-dark);
+}
+
+.btn-emerald:hover:not(:disabled) {
+  background-color: var(--arcade-emerald-hi);
+}
+
+.btn-cherry {
+  background-color: var(--arcade-cherry);
+  color: #FFFFFF;
+}
+
+.btn-cherry:hover:not(:disabled) {
+  background-color: var(--arcade-cherry-hi);
+}
+
+.btn-secondary {
+  background-color: #232B54;
+  color: var(--ink-primary);
+  box-shadow: 0 4px 0 var(--arcade-border),
+    inset 0 2px 0 #3E4D8E;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: #2C3668;
+  color: var(--arcade-cyan);
+  box-shadow: 0 5px 0 var(--arcade-border),
+    inset 0 2px 0 #5366B3;
+}
+
+.btn-secondary:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--arcade-border),
+    inset 0 2px 0 rgba(0, 0, 0, 0.3);
+}
+
+.btn-sm {
+  height: 30px;
+  padding: 0 11px;
+  font-size: 8.5px;
+  box-shadow: var(--shadow-btn-sm);
+}
+
+.btn-sm:hover:not(:disabled) {
+  box-shadow: 0 4px 0 var(--arcade-border),
+    inset 0 2px 0 rgba(255, 255, 255, 0.3);
+}
+
+.btn-sm:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--arcade-border);
+}
+
+/* ============================================================================
+   1. Arcade Marquee TopBar
+   ============================================================================ */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: var(--topbar-h);
+  padding: 0 20px;
+  background-color: #131833;
+  border-bottom: 2px solid var(--arcade-border);
+  box-shadow: inset 0 3px 0 var(--arcade-gold),
+    inset 0 -1px 0 var(--arcade-bezel-hi);
+  min-width: 0;
+}
+
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.brand-mark {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.brand-title {
+  font-family: var(--font-pixel);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--arcade-gold);
+  text-shadow: 2px 2px 0 var(--arcade-border);
+  white-space: nowrap;
+}
+
+.brand-serial {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--arcade-gold);
+  background-color: var(--arcade-crt);
+  border: 2px solid var(--arcade-gold);
+  border-radius: var(--radius-pixel);
+  padding: 2px 7px;
+  line-height: 1.15;
+  box-shadow: 0 2px 0 var(--arcade-border);
+  white-space: nowrap;
+}
+
+.brand-serial--practice {
+  color: var(--arcade-cyan);
+  border-color: var(--arcade-cyan);
+  background-color: rgba(0, 240, 255, 0.1);
+}
+
+.topbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.topbar-cell {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 11px;
+  border-left: 2px solid #222B54;
+}
+
+.topbar-cell:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+
+.topbar-cell:last-child {
+  padding-right: 0;
+}
+
+.presence-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 9px;
+  background-color: var(--arcade-crt);
+  border: 2px solid var(--arcade-crt-border);
+  border-radius: var(--radius-pixel);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.presence-count {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--arcade-emerald);
+}
+
+.presence-label {
+  letter-spacing: 0.06em;
+  color: var(--ink-primary);
+}
+
+.presence-country {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-dark);
+  background-color: var(--arcade-cyan);
+  border-radius: 2px;
+  padding: 0 4px;
+  line-height: 16px;
+  animation: country-flash 1.8s ease forwards;
+}
+
+@keyframes country-flash {
+  0% {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  12% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  78% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Chunky tactile SFX arcade toggle button */
+.sound-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  background-color: #232B54;
+  border: 2px solid var(--arcade-border);
+  border-radius: var(--radius-btn);
+  box-shadow: 0 3px 0 var(--arcade-border),
+    inset 0 2px 0 #3E4D8E;
+  font-family: var(--font-pixel);
+  font-size: 8.5px;
+  letter-spacing: 0.04em;
+  color: var(--arcade-emerald);
+  white-space: nowrap;
+  transition: transform 70ms var(--ease-arcade), background-color 90ms ease,
+    box-shadow 70ms var(--ease-arcade), color 90ms ease;
+}
+
+.sound-btn:hover {
+  background-color: #2D386E;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 var(--arcade-border),
+    inset 0 2px 0 #5366B3;
+}
+
+.sound-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--arcade-border);
+}
+
+.sound-btn--muted {
+  background-color: var(--arcade-crt);
+  color: var(--ink-muted);
+  box-shadow: 0 1px 0 var(--arcade-border),
+    inset 0 2px 0 rgba(0, 0, 0, 0.35);
+  transform: translateY(2px);
+}
+
+.sound-btn--muted:hover {
+  background-color: #151B38;
+  transform: translateY(1px);
+  box-shadow: 0 2px 0 var(--arcade-border);
+}
+
+.sound-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+/* Physical DAILY | FREE PLAY Arcade Rocker Switch */
+.mode-switch {
+  display: inline-flex;
+  align-items: stretch;
+  height: 32px;
+  padding: 2px;
+  gap: 3px;
+  background-color: var(--arcade-crt);
+  border: 2px solid var(--arcade-border);
+  border-radius: var(--radius-btn);
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.55),
+    0 1px 0 var(--arcade-bezel-hi);
+}
+
+.mode-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 10px;
+  border-radius: 2px;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  border: 1.5px solid transparent;
+  transition: background-color 100ms ease, color 100ms ease, box-shadow 100ms ease,
+    border-color 100ms ease;
+}
+
+.mode-switch-btn--active {
+  background-color: var(--arcade-gold);
+  color: var(--ink-dark);
+  border-color: var(--arcade-border);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4);
+}
+
+.mode-switch-btn--active-practice {
+  background-color: var(--arcade-cyan);
+  color: var(--ink-dark);
+  border-color: var(--arcade-border);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4);
+}
+
+.mode-switch-btn--locked {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.mode-switch-btn--highlight {
+  color: var(--arcade-cyan);
+}
+
+.rocker-led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #3A4678;
+  border: 1px solid var(--arcade-border);
+  flex-shrink: 0;
+}
+
+.rocker-led--pass {
+  background-color: var(--arcade-emerald);
+  box-shadow: 0 0 6px rgba(43, 255, 136, 0.85);
+}
+
+.rocker-led--operator {
+  background-color: var(--ink-dark);
+}
+
+.rocker-led--ready {
+  background-color: var(--arcade-cyan);
+  box-shadow: 0 0 6px rgba(0, 240, 255, 0.85);
+}
+
+.lock-glyph {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+}
+
+/* ============================================================================
+   2. 5-Stage Arcade Level Rail
+   ============================================================================ */
+
+.round-rail {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  height: var(--rail-h);
+  background-color: var(--arcade-bezel-dark);
+  border-bottom: 2px solid var(--arcade-border);
+}
+
+.round-rail--with-slip {
+  grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(106px, 0.85fr);
+}
+
+.round-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 12px;
+  border-right: 2px solid var(--arcade-border);
+  background-color: #161C38;
+  box-shadow: inset 0 1px 0 #2A3566;
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  min-width: 0;
+  transition: background-color 100ms ease, color 100ms ease, box-shadow 100ms ease;
+}
+
+.round-tab:last-child {
+  border-right: 0;
+}
+
+.round-tab:hover:not(:disabled) {
+  background-color: #1F274D;
+  color: var(--ink-primary);
+}
+
+.round-tab--active {
+  background-color: var(--arcade-crt-panel);
+  color: var(--arcade-gold);
+  font-weight: 700;
+  box-shadow: inset 0 -3px 0 var(--arcade-gold),
+    inset 0 2px 0 rgba(0, 240, 255, 0.35);
+}
+
+.round-tab--done {
+  color: var(--ink-primary);
+}
+
+.round-tab--future {
+  opacity: 0.46;
+  background-color: #0E1226;
+  box-shadow: none;
+}
+
+.round-tab-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.round-tab-pip {
+  width: 7px;
+  height: 7px;
+}
+
+.round-tab-idx {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-dim);
+  flex-shrink: 0;
+}
+
+.round-tab--active .round-tab-idx {
+  color: var(--arcade-cyan);
+}
+
+.round-tab-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.round-tab-short {
+  display: none;
+}
+
+.round-tab-score {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--arcade-cyan);
+  background-color: var(--arcade-crt);
+  border: 1.5px solid var(--arcade-crt-border);
+  padding: 1px 6px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.round-tab--active .round-tab-score {
+  border-color: var(--arcade-gold);
+  color: var(--arcade-gold);
+}
+
+.round-tab--slip {
+  justify-content: center;
+  gap: 7px;
+  font-family: var(--font-pixel);
+  font-size: 8.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--arcade-gold);
+}
+
+/* ============================================================================
+   3. Workbench, Recessed CRT Screen Well & Arcade Control Deck
+   ============================================================================ */
+
+.workbench {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background-color: var(--arcade-crt);
+  position: relative;
+  overflow: hidden;
+}
+
+.stage-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+.stage-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 18px;
+  background-color: var(--arcade-crt-panel);
+  border-bottom: 2px solid var(--arcade-border);
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.stage-prompt-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.stage-badge {
+  font-family: var(--font-pixel);
+  font-size: 8.5px;
+  letter-spacing: 0.05em;
+  color: var(--ink-dark);
+  background-color: var(--arcade-gold);
+  border: 2px solid var(--arcade-border);
+  border-radius: 2px;
+  padding: 4px 7px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.stage-prompt {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-primary);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stage-live-readout {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  background-color: var(--arcade-crt);
+  border: 2px solid var(--arcade-crt-border);
+  border-radius: var(--radius-pixel);
+  padding: 3px 9px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.stage-live-readout--active {
+  color: var(--arcade-cyan);
+  background-color: rgba(0, 240, 255, 0.1);
+  border-color: var(--arcade-cyan);
+}
+
+.stage-live-readout--danger {
+  color: #FFFFFF;
+  background-color: var(--arcade-cherry);
+  border-color: var(--arcade-border);
+  box-shadow: 0 0 12px rgba(255, 42, 109, 0.55);
+}
+
+.stage-live-readout--revealed {
+  color: var(--arcade-gold);
+  background-color: var(--arcade-gold-tint);
+  border-color: var(--arcade-gold);
+}
+
+/* Recessed CRT Screen Playfield Well */
+.stage-canvas-frame {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+  margin: 8px 12px;
+  background-color: var(--arcade-crt);
+  border: 2px solid var(--arcade-crt-border);
+  border-radius: 4px;
+  box-shadow: var(--shadow-crt-well);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stage-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.stage-error-banner {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  background-color: #2A0B1B;
+  border: 2px solid var(--arcade-cherry);
+  border-radius: var(--radius-pixel);
+  color: #FFE4ED;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 4px 4px 0 var(--arcade-border);
+  z-index: 4;
+  white-space: nowrap;
+}
+
+/* Bottom Arcade Cabinet Control Deck */
+.stage-control-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 62px;
+  padding: 9px 18px 11px;
+  background-color: var(--arcade-bezel);
+  border-top: 2px solid var(--arcade-border);
+  box-shadow: inset 0 2px 0 var(--arcade-bezel-hi);
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.control-hint {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.control-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-shrink: 0;
+}
+
+.readout-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  row-gap: 6px;
+  column-gap: 0;
+  min-width: 0;
+}
+
+.readout-cell {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 0 12px;
+  border-left: 2px solid #26305E;
+  white-space: nowrap;
+}
+
+.readout-cell:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.readout-cell--odometer {
+  align-items: center;
+  gap: 9px;
+}
+
+.readout-key {
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.readout-val {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.readout-val--truth {
+  color: var(--arcade-cherry);
+}
+
+.readout-val--operator {
+  color: var(--arcade-cyan);
+}
+
+.readout-val--pass {
+  color: var(--arcade-emerald);
+}
+
+.readout-val--gold {
+  color: var(--arcade-gold);
+}
+
+.readout-val--muted {
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+/* Glowing Arcade Score Odometer Window in Reveal Bar */
+.odometer-window {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 4px 10px;
+  background-color: var(--arcade-crt);
+  border: 2px solid var(--arcade-gold);
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.6),
+    0 2px 0 var(--arcade-border);
+  border-radius: var(--radius-pixel);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--arcade-gold);
+}
+
+.odometer-denom {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+/* Spring-Pop Arcade Verdict Stamp */
+.verdict-stamp {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 9px;
+  border-radius: var(--radius-pixel);
+  border: 2px solid var(--arcade-border);
+  box-shadow: 0 3px 0 var(--arcade-border);
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  white-space: nowrap;
+  animation: stamp-snap 260ms var(--ease-arcade) both;
+}
+
+.verdict-stamp--master {
+  color: var(--ink-dark);
+  background-color: var(--arcade-emerald);
+}
+
+.verdict-stamp--calibrated {
+  color: var(--ink-dark);
+  background-color: var(--arcade-cyan);
+}
+
+.verdict-stamp--spec {
+  color: var(--ink-dark);
+  background-color: var(--arcade-gold);
+}
+
+.verdict-stamp--drift {
+  color: var(--ink-primary);
+  background-color: #2A3466;
+}
+
+.verdict-stamp--recal {
+  color: #FFFFFF;
+  background-color: var(--arcade-cherry);
+}
+
+@keyframes stamp-snap {
+  0% {
+    opacity: 0;
+    transform: scale(1.32) rotate(-4deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.94) rotate(1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+/* ============================================================================
+   4. Showstopper Retro Arcade High-Score Result Card (Final Scorecard)
+   ============================================================================ */
+
+.receipt-viewport {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 20px;
+  background-color: var(--arcade-crt);
+  background-image: radial-gradient(#1A224A 1px, transparent 1px);
+  background-size: 14px 14px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.receipt-card {
+  position: relative;
+  width: 100%;
+  max-width: 960px;
+  background-color: var(--arcade-crt-panel);
+  border: 3px solid var(--arcade-border);
+  border-radius: var(--radius-cabinet);
+  box-shadow: inset 0 0 0 2px #2E3A70, var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: card-pop 280ms var(--ease-arcade) both;
+}
+
+@keyframes card-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Subtle CRT horizontal scanline texture inside the High-Score card */
+.receipt-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(0, 0, 0, 0.16) 2px,
+    rgba(0, 0, 0, 0.16) 3px
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Bold Arcade Gold Marquee Top Accent Stripe */
+.receipt-marquee {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 20px;
+  background-color: var(--arcade-gold);
+  border-bottom: 3px solid var(--arcade-border);
+  color: var(--ink-dark);
+}
+
+.receipt-marquee-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.receipt-marquee-title {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  color: var(--ink-dark);
+  white-space: nowrap;
+}
+
+.receipt-marquee-meta {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #2A1E00;
+  white-space: nowrap;
+}
+
+.receipt-serial-pill {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--arcade-gold);
+  background-color: var(--ink-dark);
+  border: 2px solid var(--ink-dark);
+  border-radius: 3px;
+  padding: 2px 8px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Decorative corner bolts on High-Score Card */
+.card-bolt {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #2C376B;
+  border: 1.5px solid var(--arcade-border);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.card-bolt--bl {
+  bottom: 7px;
+  left: 7px;
+}
+
+.card-bolt--br {
+  bottom: 7px;
+  right: 7px;
+}
+
+/* Two-Column Arcade High-Score Layout */
+.cert-columns {
+  display: grid;
+  grid-template-columns: minmax(300px, 0.94fr) minmax(0, 1.26fr);
+  position: relative;
+  z-index: 2;
+}
+
+/* Left Specimen Column: 5-Axis Vector Radar + Rotated Rank Stamp + Archetype */
+.cert-col-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 18px 14px 20px;
+  border-right: 2px solid #242E5C;
+  position: relative;
+}
+
+.cert-left-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cert-mode-cluster {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.cert-mode-tag {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--arcade-cyan);
+  background-color: rgba(0, 240, 255, 0.1);
+  border: 1.5px solid rgba(0, 240, 255, 0.45);
+  border-radius: 2px;
+  padding: 4px 7px;
+  white-space: nowrap;
+}
+
+.cert-grade-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Rotated -7deg Glowing Arcade Rank Stamp */
+.cert-seal-wrap {
+  width: 90px;
+  height: 90px;
+  flex-shrink: 0;
+  margin-top: -2px;
+  margin-right: -2px;
+  pointer-events: none;
+  animation: seal-impact 340ms var(--ease-arcade) 130ms both;
+}
+
+.cert-seal-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+@keyframes seal-impact {
+  0% {
+    opacity: 0;
+    transform: scale(1.42) rotate(-16deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.94) rotate(-5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-7deg);
+  }
+}
+
+/* 5-Axis Vector Arcade Stat Radar */
+.cert-radar-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 0;
+  background-color: #0B0E1D;
+  border: 2px solid #253063;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 2px var(--arcade-border);
+}
+
+.cert-radar-svg {
+  width: 100%;
+  max-width: 296px;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.cert-radar-axis-hit {
+  cursor: pointer;
+}
+
+.cert-radar-axis-hit:hover .cert-radar-vertex {
+  r: 5.5;
+}
+
+.cert-radar-axis-hit:hover .cert-radar-label {
+  fill: var(--arcade-gold);
+}
+
+.cert-radar-label {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--ink-primary);
+  transition: fill 100ms ease;
+}
+
+.cert-radar-score-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  fill: var(--arcade-cyan);
+}
+
+/* Operator Archetype Card */
+.cert-diagnosis {
+  padding: 10px 12px;
+  background-color: #0D1226;
+  border: 2px solid #293569;
+  border-left: 4px solid var(--arcade-cyan);
+  border-radius: var(--radius-pixel);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cert-diagnosis-kicker {
+  font-family: var(--font-pixel);
+  font-size: 7.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--arcade-cyan);
+}
+
+.cert-diagnosis-headline {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink-primary);
+  line-height: 1.2;
+}
+
+.cert-diagnosis-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-muted);
+  line-height: 1.35;
+}
+
+/* Right High-Score Ledger Column */
+.cert-col-right {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px 20px 14px 18px;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cert-index-band {
+  display: grid;
+  grid-template-columns: auto minmax(148px, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #242E5C;
+}
+
+.cert-index-readout {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cert-index-number-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.cert-index-score {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 50px;
+  font-weight: 700;
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+  color: var(--arcade-gold);
+  text-shadow: 0 0 14px rgba(255, 190, 11, 0.35),
+    3px 3px 0 var(--arcade-border);
+  white-space: nowrap;
+}
+
+.cert-index-denom {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.cert-rank-badge {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  padding: 4px 9px;
+  background-color: var(--arcade-cherry);
+  border: 2px solid var(--arcade-border);
+  box-shadow: 0 2px 0 var(--arcade-border);
+  border-radius: 3px;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  white-space: nowrap;
+}
+
+/* Inline Glowing Vector Global Bell Curve */
+.cert-bell-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px 6px;
+  background-color: #0B0E1D;
+  border: 2px solid #263163;
+  border-radius: 4px;
+  min-width: 0;
+}
+
+.cert-bell-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+
+.cert-bell-pct {
+  color: var(--arcade-cyan);
+}
+
+.cert-bell-svg {
+  width: 100%;
+  height: 46px;
+  display: block;
+}
+
+/* 5-Round Arcade Stage Breakdown (balanced vertical rhythm, zero hollow gaps) */
+.cert-ledger {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.cert-ledger-head {
+  display: grid;
+  grid-template-columns: minmax(108px, 1.2fr) minmax(68px, 0.72fr) minmax(94px, 1.2fr) 74px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px 7px;
+  border-bottom: 2px solid #2C376E;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.cert-ledger-head-err,
+.cert-ledger-head-score {
+  text-align: right;
+}
+
+.cert-ledger-head-gauge {
+  text-align: center;
+}
+
+.cert-row {
+  display: grid;
+  grid-template-columns: minmax(108px, 1.2fr) minmax(68px, 0.72fr) minmax(94px, 1.2fr) 74px;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  padding: 10px 8px;
+  border-bottom: 1.5px solid #1E2750;
+  text-align: left;
+  width: 100%;
+  border-radius: 3px;
+  transition: background-color 90ms ease;
+}
+
+.cert-row:last-child {
+  border-bottom: 0;
+}
+
+.cert-row:hover {
+  background-color: #1A2248;
+}
+
+.cert-row-name {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.cert-row-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--arcade-gold);
+  flex-shrink: 0;
+}
+
+.cert-row-err {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Chunky Glowing Center-Zero Tolerance Gauge */
+.tol-gauge {
+  position: relative;
+  height: 16px;
+  width: 100%;
+  background-color: #080B18;
+  border: 1.5px solid #2A366B;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.tol-gauge-tick {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  width: 1px;
+  background-color: rgba(147, 161, 204, 0.24);
+}
+
+.tol-gauge-tick--q1 {
+  left: 25%;
+}
+
+.tol-gauge-tick--q3 {
+  left: 75%;
+}
+
+.tol-gauge-zero {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-50%);
+  background-color: var(--arcade-gold);
+  z-index: 2;
+}
+
+.tol-gauge-fill {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  background-color: rgba(0, 240, 255, 0.34);
+  z-index: 1;
+}
+
+.tol-gauge-fill--pass {
+  background-color: rgba(43, 255, 136, 0.36);
+}
+
+.tol-gauge-fill--recal {
+  background-color: rgba(255, 42, 109, 0.38);
+}
+
+.tol-gauge-pip {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  width: 6px;
+  transform: translateX(-50%);
+  border-radius: 1px;
+  background-color: var(--arcade-cyan);
+  box-shadow: 0 0 6px rgba(0, 240, 255, 0.75);
+  z-index: 3;
+}
+
+.tol-gauge-pip--pass {
+  background-color: var(--arcade-emerald);
+  box-shadow: 0 0 6px rgba(43, 255, 136, 0.8);
+}
+
+.tol-gauge-pip--recal {
+  background-color: var(--arcade-cherry);
+  box-shadow: 0 0 6px rgba(255, 42, 109, 0.8);
+}
+
+.cert-row-score {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-align: right;
+  color: var(--ink-primary);
+  white-space: nowrap;
+}
+
+.cert-row-score--pass {
+  color: var(--arcade-emerald);
+}
+
+.cert-row-score--mid {
+  color: var(--arcade-cyan);
+}
+
+.cert-row-score--recal {
+  color: var(--arcade-cherry);
+}
+
+.cert-row-max {
+  font-weight: 500;
+  font-size: 11px;
+  color: var(--ink-dim);
+}
+
+/* Perforated Arcade Ticket Tear-Off Footer */
+.cert-perforation {
+  position: relative;
+  height: 2px;
+  margin: 0 14px;
+  border-top: 2px dashed #354482;
+  z-index: 3;
+}
+
+.cert-notch {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: var(--arcade-crt);
+  border: 2px solid var(--arcade-border);
+  transform: translateY(-50%);
+}
+
+.cert-notch--left {
+  left: -23px;
+}
+
+.cert-notch--right {
+  right: -23px;
+}
+
+.cert-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 20px 14px;
+  background-color: #0E1329;
+  position: relative;
+  z-index: 2;
+  flex-wrap: wrap;
+}
+
+.cert-barcode-cluster {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.cert-barcode-box {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 5px 8px 4px;
+  background-color: var(--arcade-gold);
+  border: 2px solid var(--arcade-border);
+  border-radius: 3px;
+}
+
+.cert-barcode-svg {
+  width: 130px;
+  height: 24px;
+  display: block;
+}
+
+.cert-barcode-text {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--ink-dark);
+  white-space: nowrap;
+}
+
+.cert-career-stats {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-left: 14px;
+  border-left: 2px solid #242E5C;
+}
+
+.cert-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cert-stat-label {
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.cert-stat-val {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--arcade-gold);
+  white-space: nowrap;
+}
+
+.cert-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cert-feedback {
+  padding: 6px 20px 10px;
+  background-color: #0E1329;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--arcade-emerald);
+  position: relative;
+  z-index: 2;
+}
+
+/* ============================================================================
+   5. Arcade Service Menu Footer & Cabinet Diagnostics Drawer
+   ============================================================================ */
+
+.telemetry-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: var(--footer-h);
+  padding: 0 20px;
+  background-color: #11162E;
+  border-top: 2px solid var(--arcade-border);
+  font-size: 12px;
+  color: var(--ink-muted);
+  position: relative;
+  z-index: 20;
+}
+
+.footer-left {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  min-width: 0;
+}
+
+.footer-item {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  border-left: 2px solid #242E5C;
+  white-space: nowrap;
+}
+
+.footer-item:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.footer-domain {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--arcade-gold);
+  text-decoration: none;
+}
+
+.footer-domain:hover {
+  color: var(--arcade-cyan);
+}
+
+.telemetry-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  height: 24px;
+  padding: 0 9px;
+  border: 2px solid var(--arcade-border);
+  border-radius: 3px;
+  background-color: #1C244A;
+  box-shadow: 0 2px 0 var(--arcade-border),
+    inset 0 1px 0 #374685;
+  color: var(--ink-primary);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: border-color 100ms ease, background-color 100ms ease,
+    transform 70ms var(--ease-arcade);
+}
+
+.telemetry-trigger:hover {
+  background-color: #253061;
+  color: var(--arcade-cyan);
+}
+
+.telemetry-trigger:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 var(--arcade-border);
+}
+
+.telemetry-trigger--open {
+  background-color: var(--arcade-gold);
+  color: var(--ink-dark);
+  box-shadow: 0 1px 0 var(--arcade-border);
+}
+
+.telemetry-trigger-led {
+  margin-right: 6px;
+}
+
+.telemetry-trigger-seg {
+  padding: 0 6px;
+  border-left: 1.5px solid rgba(147, 161, 204, 0.25);
+}
+
+.telemetry-trigger--open .telemetry-trigger-seg {
+  border-left-color: rgba(7, 9, 20, 0.25);
+}
+
+.telemetry-trigger-seg:nth-child(2) {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.telemetry-trigger-seg:last-child {
+  padding-right: 0;
+  font-family: var(--font-pixel);
+  font-size: 7.5px;
+  letter-spacing: 0.04em;
+}
+
+/* Service Diagnostics Sheet Overlay (collapsed max-height: 0 so bench-root never scrolls!) */
+.telemetry-backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(5, 7, 17, 0.65);
+  z-index: 30;
+}
+
+.telemetry-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--footer-h);
+  z-index: 31;
+  background-color: var(--arcade-crt-panel);
+  border-top: 0;
+  box-shadow: none;
+  max-height: 0;
+  overflow: hidden;
+  transform: translateY(14px);
+  opacity: 0;
+  transition: transform 180ms var(--ease-arcade), opacity 150ms ease,
+    max-height 180ms var(--ease-arcade);
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.telemetry-sheet--open {
+  border-top: 3px solid var(--arcade-gold);
+  box-shadow: 0 -8px 0 var(--arcade-border);
+  max-height: calc(100% - var(--topbar-h) - var(--footer-h) - 8px);
+  overflow-y: auto;
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.telemetry-inner {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 16px 20px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.telemetry-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #263163;
+}
+
+.telemetry-title-group {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.telemetry-title {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--arcade-gold);
+}
+
+.telemetry-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.telemetry-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border: 2px solid var(--arcade-border);
+  border-radius: 4px;
+  overflow: hidden;
+  background-color: var(--arcade-crt);
+}
+
+.telemetry-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-right: 1.5px solid #222C58;
+  background-color: #0B0E1D;
+}
+
+.telemetry-metric:last-child {
+  border-right: 0;
+}
+
+.telemetry-metric-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.telemetry-metric-val {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.telemetry-metric-val--accent {
+  color: var(--arcade-cyan);
+}
+
+.telemetry-metric-val--emerald {
+  color: var(--arcade-emerald);
+}
+
+.telemetry-metric-val--gold {
+  color: var(--arcade-gold);
+}
+
+.telemetry-body {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 16px;
+}
+
+.telemetry-spec {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.telemetry-section-title {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 8.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--arcade-cyan);
+}
+
+.telemetry-spec-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+.telemetry-spec-list li {
+  display: flex;
+  gap: 8px;
+}
+
+.telemetry-spec-key {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--ink-primary);
+  min-width: 96px;
+  flex-shrink: 0;
+}
+
+.telemetry-links {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding-left: 16px;
+  border-left: 2px solid #263163;
+}
+
+.telemetry-link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.telemetry-link {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 11px;
+  border: 2px solid var(--arcade-border);
+  border-radius: 3px;
+  background-color: #232B54;
+  box-shadow: 0 3px 0 var(--arcade-border),
+    inset 0 2px 0 #3E4D8E;
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 90ms ease, color 90ms ease, transform 70ms var(--ease-arcade);
+}
+
+.telemetry-link:hover {
+  background-color: #2D386E;
+  color: var(--arcade-gold);
+  transform: translateY(-1px);
+}
+
+.telemetry-link:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--arcade-border);
+}
+
+.telemetry-note {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+/* ============================================================================
+   6. Free Play Banner & Loading State
+   ============================================================================ */
+
+.practice-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 18px;
+  background-color: #0E1B33;
+  border-bottom: 2px solid var(--arcade-cyan);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-primary);
+  flex-shrink: 0;
+}
+
+.practice-strip-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.practice-tag {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  letter-spacing: 0.05em;
+  color: var(--arcade-cyan);
+}
+
+.practice-seed {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--arcade-gold);
+}
+
+.loading-plate {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  color: var(--arcade-cyan);
+}
+
+/* ============================================================================
+   7. Responsive Adjustments (Tablet & Mobile down to 375px / 390x844)
+   ============================================================================ */
+
+@media (max-width: 859px) {
+  .receipt-viewport {
+    padding: 10px;
+    align-items: flex-start;
+  }
+
+  .cert-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .cert-col-left {
+    border-right: 0;
+    border-bottom: 2px solid #242E5C;
+    padding: 14px 16px;
+  }
+
+  .cert-col-right {
+    padding: 14px 16px;
+  }
+
+  .cert-ledger,
+  .cert-row {
+    flex: none;
+  }
+
+  .cert-radar-svg {
+    max-width: 274px;
+  }
+
+  .cert-seal-wrap {
+    width: 80px;
+    height: 80px;
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --topbar-h: 46px;
+    --rail-h: 38px;
+    --footer-h: 32px;
+  }
+
+  .topbar {
+    padding: 0 10px;
+    gap: 6px;
+  }
+
+  .topbar-brand {
+    gap: 6px;
+  }
+
+  .brand-mark {
+    width: 18px;
+    height: 18px;
+  }
+
+  .brand-title {
+    font-size: 11px;
+  }
+
+  .brand-serial {
+    font-size: 10.5px;
+    padding: 1px 5px;
+  }
+
+  .topbar-cell {
+    padding: 0 6px;
+  }
+
+  .presence-pill {
+    height: 26px;
+    padding: 0 6px;
+    gap: 5px;
+    font-size: 11px;
+  }
+
+  .sound-label {
+    display: none;
+  }
+
+  .sound-btn {
+    padding: 0 7px;
+    height: 28px;
+  }
+
+  .round-rail--with-slip {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(62px, 0.78fr);
+  }
+
+  .round-tab {
+    padding: 0 4px;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .round-tab-full {
+    display: none;
+  }
+
+  .round-tab-short {
+    display: inline;
+  }
+
+  .round-tab-score {
+    display: none;
+  }
+
+  .stage-header {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .stage-badge {
+    display: none;
+  }
+
+  .stage-prompt {
+    font-size: 13px;
+    white-space: normal;
+    line-height: 1.25;
+  }
+
+  .stage-canvas-frame {
+    margin: 6px 8px;
+  }
+
+  .stage-control-bar {
+    padding: 8px 10px 10px;
+    gap: 8px;
+    min-height: 54px;
+  }
+
+  .control-hint {
+    font-size: 12px;
+  }
+
+  .readout-cell {
+    padding: 0 8px;
+  }
+
+  .readout-key {
+    font-size: 10.5px;
+  }
+
+  .readout-val {
+    font-size: 12px;
+  }
+
+  .btn {
+    height: 34px;
+    padding: 0 11px;
+    font-size: 8.5px;
+  }
+
+  .receipt-marquee {
+    padding: 8px 14px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .receipt-marquee-title {
+    font-size: 10px;
+  }
+
+  .cert-footer {
+    padding: 12px 14px 14px;
+  }
+
+  .cert-feedback {
+    padding: 4px 14px 10px;
+  }
+
+  .telemetry-footer {
+    padding: 0 10px;
+  }
+
+  .footer-credit {
+    display: none;
+  }
+
+  .telemetry-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .telemetry-metric {
+    border-bottom: 1.5px solid #222C58;
+  }
+
+  .telemetry-body {
+    grid-template-columns: 1fr;
+  }
+
+  .telemetry-links {
+    padding-left: 0;
+    padding-top: 12px;
+    border-left: 0;
+    border-top: 2px solid #263163;
+  }
+}
+
+@media (max-width: 480px) {
+  .topbar {
+    padding: 0 8px;
+    gap: 4px;
+  }
+
+  .topbar-brand {
+    gap: 4px;
+  }
+
+  .brand-mark {
+    width: 16px;
+    height: 16px;
+  }
+
+  .brand-title {
+    font-size: 8.5px;
+    letter-spacing: 0.02em;
+  }
+
+  .brand-serial {
+    font-size: 9.5px;
+    padding: 1px 4px;
+    border-width: 1.5px;
+  }
+
+  .topbar-cell {
+    padding: 0 4px;
+    border-left-width: 1px;
+  }
+
+  .presence-pill {
+    height: 24px;
+    padding: 0 5px;
+    gap: 4px;
+    font-size: 10px;
+  }
+
+  .presence-label {
+    display: none;
+  }
+
+  .sound-btn {
+    padding: 0 6px;
+    height: 26px;
+  }
+
+  .mode-switch {
+    height: 26px;
+  }
+
+  .mode-switch-btn {
+    padding: 0 5px;
+    font-size: 6.5px;
+    gap: 3px;
+  }
+
+  .rocker-led {
+    width: 5px;
+    height: 5px;
+  }
+
+  .lock-glyph {
+    width: 9px;
+    height: 9px;
+  }
+
+  .round-tab-pip {
+    width: 5px;
+    height: 5px;
+  }
+
+  .round-tab-idx {
+    display: none;
+  }
+
+  .round-tab {
+    font-size: 11px;
+    padding: 0 3px;
+  }
+
+  .round-tab--slip {
+    font-size: 7px;
+  }
+
+  .stage-control-bar {
+    flex-wrap: wrap;
+  }
+
+  .readout-strip {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .readout-cell {
+    padding: 2px 6px 2px 0;
+    border-left: 0;
+  }
+
+  .control-actions {
+    margin-left: auto;
+  }
+
+  .receipt-viewport {
+    padding: 8px;
+  }
+
+  .receipt-marquee {
+    padding: 7px 12px;
+  }
+
+  .receipt-marquee-meta {
+    font-size: 10.5px;
+  }
+
+  .receipt-serial-pill {
+    font-size: 9.5px;
+    padding: 2px 6px;
+  }
+
+  .cert-col-left {
+    padding: 12px 12px;
+    gap: 10px;
+  }
+
+  .cert-col-right {
+    padding: 12px 12px;
+    gap: 10px;
+  }
+
+  .cert-index-band {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .cert-index-score {
+    font-size: 40px;
+  }
+
+  .cert-ledger-head {
+    grid-template-columns: minmax(84px, 1.05fr) minmax(52px, 0.72fr) minmax(56px, 0.9fr) 62px;
+    gap: 6px;
+    padding: 0 4px 6px;
+    font-size: 9.5px;
+  }
+
+  .cert-row {
+    grid-template-columns: minmax(84px, 1.05fr) minmax(52px, 0.72fr) minmax(56px, 0.9fr) 62px;
+    gap: 6px;
+    padding: 8px 4px;
+  }
+
+  .cert-row-name {
+    font-size: 12px;
+    gap: 4px;
+  }
+
+  .cert-row-err {
+    font-size: 11px;
+  }
+
+  .cert-row-score {
+    font-size: 12px;
+  }
+
+  .cert-row-max {
+    font-size: 10px;
+  }
+
+  .cert-footer {
+    padding: 10px 12px 12px;
+    gap: 10px;
+  }
+
+  .cert-barcode-cluster {
+    width: 100%;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .cert-barcode-svg {
+    width: 106px;
+    height: 22px;
+  }
+
+  .cert-career-stats {
+    padding-left: 10px;
+    gap: 10px;
+  }
+
+  .cert-actions {
+    width: 100%;
+  }
+
+  .cert-actions .btn {
+    flex: 1 1 auto;
+    padding: 0 9px;
+  }
+
+  .cert-feedback {
+    padding: 4px 12px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .led-pip,
+  .presence-country,
+  .telemetry-sheet,
+  .btn,
+  .round-tab,
+  .verdict-stamp,
+  .receipt-card,
+  .cert-seal-wrap {
+    transition: none;
+    animation: none;
+  }
+
+  .cert-seal-wrap {
+    transform: rotate(-7deg);
+  }
+}
