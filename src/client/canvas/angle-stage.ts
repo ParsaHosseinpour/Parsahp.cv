@@ -17,6 +17,7 @@ import {
   easeOutCubic,
   FONT_MONO,
   FONT_SANS,
+  prefersReducedMotion,
   px,
   syncCanvasSize,
 } from './types';
@@ -105,6 +106,12 @@ export class AngleStage implements StageController {
 
     synth.balanceChime(revealData.errorVal <= 2.5);
     this.emitDraftState();
+    if (prefersReducedMotion()) {
+      this.revealProgress = 1;
+      this.revealStartMs = null;
+      this.render();
+      return;
+    }
     this.startAnimLoop();
   }
 

@@ -167,6 +167,17 @@ export function easeOutBack(t: number): number {
 }
 
 /**
+ * Respects OS/browser reduced-motion preference inside Canvas 2D reveal loops.
+ */
+export function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
+/**
  * Cross-browser rounded rectangle path helper.
  */
 export function drawRoundedRectPath(

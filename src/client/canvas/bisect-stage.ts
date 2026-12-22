@@ -24,6 +24,7 @@ import {
   easeOutCubic,
   FONT_MONO,
   FONT_SANS,
+  prefersReducedMotion,
   px,
   syncCanvasSize,
 } from './types';
@@ -68,6 +69,7 @@ export class BisectStage implements StageController {
     canvas.addEventListener('pointermove', this.onPointerMove);
     canvas.addEventListener('pointerup', this.onPointerUp);
     canvas.addEventListener('pointercancel', this.onPointerCancel);
+    canvas.addEventListener('keydown', this.onKeyDown);
 
     this.resize();
   }
@@ -121,6 +123,12 @@ export class BisectStage implements StageController {
 
     synth.balanceChime(revealData.errorVal <= 1.0);
     this.emitDraftState();
+    if (prefersReducedMotion()) {
+      this.revealProgress = 1;
+      this.revealStartMs = null;
+      this.render();
+      return;
+    }
     this.startAnimLoop();
   }
 
@@ -170,6 +178,7 @@ export class BisectStage implements StageController {
       this.canvas.removeEventListener('pointermove', this.onPointerMove);
       this.canvas.removeEventListener('pointerup', this.onPointerUp);
       this.canvas.removeEventListener('pointercancel', this.onPointerCancel);
+      this.canvas.removeEventListener('keydown', this.onKeyDown);
     }
     this.canvas = null;
     this.ctx = null;
@@ -400,6 +409,70 @@ export class BisectStage implements StageController {
 
   private onPointerCancel = (e: PointerEvent): void => {
     this.onPointerUp(e);
+  };
+
+  private onKeyDown = (e: KeyboardEvent): void => {
+    if (!this.spec || this.reveal) return;
+    if (
+      e.key !== 'ArrowLeft' &&
+      e.key !== 'ArrowRight' &&
+      e.key !== 'ArrowUp' &&
+      e.key !== 'ArrowDown'
+    ) {
+      return;
+    }
+    e.preventDefault();
+    if (!this.startedNotified) {
+      this.startedNotified = true;
+      this.callbacks?.onRoundStart();
+    }
+
+    if (!this.draftP1 || !this.draftP2) {
+      const seg = lineFromAngleOffset(0, 0, 1.05);
+      this.draftP1 = { ...seg.p1 };
+      this.draftP2 = { ...seg.p2 };
+    }
+
+    const fine = e.shiftKey;
+    const dx = this.draftP2.x - this.draftP1.x;
+    const dy = this.draftP2.y - this.draftP1.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len;
+    const uy = dy / len;
+    const nx = -uy;
+    const ny = ux;
+    const mx = (this.draftP1.x + this.draftP2.x) * 0.5;
+    const my = (this.draftP1.y + this.draftP2.y) * 0.5;
+
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      const deltaRad = ((e.key === 'ArrowLeft' ? 1 : -1) * (fine ? 0.5 : 2) * Math.PI) / 180;
+      const cosA = Math.cos(deltaRad);
+      const sinA = Math.sin(deltaRad);
+      const rot = (pt: Point): Point => {
+        const rx = pt.x - mx;
+        const ry = pt.y - my;
+        return {
+          x: clamp(mx + rx * cosA - ry * sinA, -2.6, 2.6),
+          y: clamp(my + rx * sinA + ry * cosA, -2.6, 2.6),
+        };
+      };
+      this.draftP1 = rot(this.draftP1);
+      this.draftP2 = rot(this.draftP2);
+    } else {
+      const step = (e.key === 'ArrowUp' ? 1 : -1) * (fine ? 0.01 : 0.05);
+      this.draftP1 = {
+        x: clamp(this.draftP1.x + nx * step, -2.6, 2.6),
+        y: clamp(this.draftP1.y + ny * step, -2.6, 2.6),
+      };
+      this.draftP2 = {
+        x: clamp(this.draftP2.x + nx * step, -2.6, 2.6),
+        y: clamp(this.draftP2.y + ny * step, -2.6, 2.6),
+      };
+    }
+
+    synth.detent(1.0);
+    this.emitDraftState();
+    this.render();
   };
 
   private startAnimLoop(): void {

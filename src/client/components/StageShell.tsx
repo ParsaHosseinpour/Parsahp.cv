@@ -298,7 +298,7 @@ export function StageShell(props: StageShellProps) {
 
   const stageInstanceKey = `${seedKey}:${spec.roundIdx}`;
   const revealKey = reveal ? `${stageInstanceKey}:${reveal.score}` : stageInstanceKey;
-  const animatedScore = useScoreOdometer(reveal ? reveal.score : null, revealKey, 380);
+  const animatedScore = useScoreOdometer(reveal ? reveal.score : null, revealKey, 280);
 
   // Mount fresh StageController whenever round index or seed changes
   useEffect(() => {
@@ -416,7 +416,7 @@ export function StageShell(props: StageShellProps) {
       draftState.phase === 'shuttered');
 
   const headerStatusText = reveal
-    ? `+${animatedScore} / ${MAX_ROUND_SCORE}`
+    ? formatTopPercent(reveal.percentile).toUpperCase()
     : submitting
       ? 'CHECKING...'
       : draftState.liveReadout ||
@@ -427,6 +427,12 @@ export function StageShell(props: StageShellProps) {
             : draftState.hasDraft
               ? 'LOCK READY'
               : 'READY');
+
+  const settledAnnouncement = reveal
+    ? `Stage ${spec.roundIdx + 1} ${spec.name} locked: ${reveal.score} out of ${MAX_ROUND_SCORE}, ${formatTopPercent(reveal.percentile)}, error ${reveal.errorDisplay}.`
+    : errorMessage
+      ? errorMessage
+      : '';
 
   const headerStatusClass = [
     'stage-live-readout',
@@ -461,8 +467,11 @@ export function StageShell(props: StageShellProps) {
           <span class="stage-badge">STG {spec.roundIdx + 1}</span>
           <h1 class="stage-prompt">{spec.prompt}</h1>
         </div>
-        <span class={headerStatusClass} aria-live="polite">
+        <span class={headerStatusClass}>
           {headerStatusText}
+        </span>
+        <span class="sr-only" role="status" aria-live="polite">
+          {settledAnnouncement}
         </span>
       </div>
 
@@ -470,7 +479,19 @@ export function StageShell(props: StageShellProps) {
         <canvas
           ref={canvasRef}
           class="stage-canvas"
-          aria-label={`${spec.name} interactive arcade CRT stage`}
+          tabIndex={reveal || isChrono ? undefined : 0}
+          aria-keyshortcuts={
+            !reveal && (spec.roundIdx === 0 || spec.roundIdx === 2)
+              ? 'ArrowUp ArrowDown ArrowLeft ArrowRight Enter'
+              : undefined
+          }
+          aria-label={`${spec.name} interactive arcade CRT stage${
+            spec.roundIdx === 0
+              ? '. Drag or use arrow keys to aim cut, Enter to lock.'
+              : spec.roundIdx === 2
+                ? '. Tap, drag, or use arrow keys to position pin, Enter to lock.'
+                : ''
+          }`}
         />
         {errorMessage && (
           <div class="stage-error-banner" role="alert">

@@ -21,6 +21,7 @@ import {
   FONT_MONO,
   FONT_PIXEL,
   FONT_SANS,
+  prefersReducedMotion,
   px,
   syncCanvasSize,
 } from './types';
@@ -63,6 +64,7 @@ export class FulcrumStage implements StageController {
     canvas.addEventListener('pointerup', this.onPointerUp);
     canvas.addEventListener('pointercancel', this.onPointerCancel);
     canvas.addEventListener('pointerleave', this.onPointerLeave);
+    canvas.addEventListener('keydown', this.onKeyDown);
 
     this.resize();
   }
@@ -116,6 +118,12 @@ export class FulcrumStage implements StageController {
     this.revealProgress = 0;
 
     this.emitDraftState();
+    if (prefersReducedMotion()) {
+      this.revealProgress = 1;
+      this.revealStartMs = null;
+      this.render();
+      return;
+    }
     this.startAnimLoop();
   }
 
@@ -155,6 +163,7 @@ export class FulcrumStage implements StageController {
       this.canvas.removeEventListener('pointerup', this.onPointerUp);
       this.canvas.removeEventListener('pointercancel', this.onPointerCancel);
       this.canvas.removeEventListener('pointerleave', this.onPointerLeave);
+      this.canvas.removeEventListener('keydown', this.onKeyDown);
     }
     this.canvas = null;
     this.ctx = null;
@@ -311,6 +320,40 @@ export class FulcrumStage implements StageController {
       this.hoverScreen = null;
       this.render();
     }
+  };
+
+  private onKeyDown = (e: KeyboardEvent): void => {
+    if (!this.spec || this.reveal) return;
+    if (
+      e.key !== 'ArrowLeft' &&
+      e.key !== 'ArrowRight' &&
+      e.key !== 'ArrowUp' &&
+      e.key !== 'ArrowDown'
+    ) {
+      return;
+    }
+    e.preventDefault();
+    if (!this.startedNotified) {
+      this.startedNotified = true;
+      this.callbacks?.onRoundStart();
+    }
+
+    const base = this.draftPin ?? { x: 0, y: 0 };
+    const step = e.shiftKey ? 0.01 : 0.05;
+    let dx = 0;
+    let dy = 0;
+    if (e.key === 'ArrowLeft') dx = -step;
+    if (e.key === 'ArrowRight') dx = step;
+    if (e.key === 'ArrowUp') dy = step;
+    if (e.key === 'ArrowDown') dy = -step;
+
+    this.draftPin = {
+      x: clamp(base.x + dx, -1.5, 1.5),
+      y: clamp(base.y + dy, -1.5, 1.5),
+    };
+    synth.detent(0.98);
+    this.emitDraftState();
+    this.render();
   };
 
   private startAnimLoop(): void {

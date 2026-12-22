@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
   computeBellCurveGeometry,
   computeRadarPolygon,
@@ -140,6 +140,24 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
+function formatNextDailyCountdown(): string {
+  const now = new Date();
+  const nextUtcMidnight = Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth(),
+    now.getUTCDate() + 1,
+    0,
+    0,
+    0,
+    0
+  );
+  const totalSec = Math.max(0, Math.floor((nextUtcMidnight - now.getTime()) / 1000));
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
 export function ReceiptSlip(props: ReceiptSlipProps) {
   const {
     mode,
@@ -159,6 +177,20 @@ export function ReceiptSlip(props: ReceiptSlipProps) {
 
   const [feedback, setFeedback] = useState<string | null>(null);
   const [renderingPng, setRenderingPng] = useState(false);
+  const [countdown, setCountdown] = useState<string>(() => formatNextDailyCountdown());
+  const noticeTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setCountdown(formatNextDailyCountdown());
+    }, 1000);
+    return () => {
+      window.clearInterval(id);
+      if (noticeTimerRef.current !== null) {
+        window.clearTimeout(noticeTimerRef.current);
+      }
+    };
+  }, []);
 
   const sortedRounds = useMemo(
     () => [...rounds].sort((a, b) => a.roundIdx - b.roundIdx),
@@ -183,7 +215,7 @@ export function ReceiptSlip(props: ReceiptSlipProps) {
   const bell = useMemo(() => computeBellCurveGeometry(percentile), [percentile]);
   const barcodeBars = useMemo(() => generateBarcodeBars(serial), [serial]);
 
-  const animatedIndex = useIndexOdometer(totalScore, 520);
+  const animatedIndex = useIndexOdometer(totalScore, 340);
 
   const resolvedShareUrl =
     shareUrl ||
@@ -193,8 +225,12 @@ export function ReceiptSlip(props: ReceiptSlipProps) {
 
   const showNotice = (msg: string) => {
     setFeedback(msg);
-    window.setTimeout(() => {
+    if (noticeTimerRef.current !== null) {
+      window.clearTimeout(noticeTimerRef.current);
+    }
+    noticeTimerRef.current = window.setTimeout(() => {
       setFeedback((prev) => (prev === msg ? null : prev));
+      noticeTimerRef.current = null;
     }, 2600);
   };
 
@@ -479,6 +515,15 @@ export function ReceiptSlip(props: ReceiptSlipProps) {
                         r="12"
                         fill="transparent"
                       />
+                      <circle
+                        class="cert-radar-focus-ring"
+                        cx={vx.toFixed(2)}
+                        cy={vy.toFixed(2)}
+                        r="11.5"
+                        fill="none"
+                        stroke="#FFBE0B"
+                        stroke-width="2"
+                      />
                       <polygon
                         points={starPoints(
                           vx,
@@ -665,8 +710,24 @@ export function ReceiptSlip(props: ReceiptSlipProps) {
                       />
                     </span>
                     <span class={`cert-row-score ${scoreColorClass}`}>
-                      {r.score}
-                      <span class="cert-row-max">/{MAX_ROUND_SCORE}</span>
+                      <span>
+                        {r.score}
+                        <span class="cert-row-max">/{MAX_ROUND_SCORE}</span>
+                      </span>
+                      <svg
+                        class="cert-row-chevron"
+                        viewBox="0 0 8 12"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M1.5 1.5L6 6L1.5 10.5"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
                     </span>
                   </button>
                 );
@@ -715,6 +776,10 @@ export function ReceiptSlip(props: ReceiptSlipProps) {
               <div class="cert-stat">
                 <span class="cert-stat-label">HI-SCORE</span>
                 <span class="cert-stat-val">{personalBestDisplay}</span>
+              </div>
+              <div class="cert-stat">
+                <span class="cert-stat-label">NEXT DAILY</span>
+                <span class="cert-stat-val cert-stat-val--cyan">{countdown}</span>
               </div>
             </div>
           </div>

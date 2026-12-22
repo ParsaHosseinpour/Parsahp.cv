@@ -1,4 +1,4 @@
-import { useEffect } from 'preact/hooks';
+import { useEffect, useRef } from 'preact/hooks';
 import type { ApiTelemetryResponse } from '../../shared/protocol';
 
 export interface TelemetryDrawerProps {
@@ -29,6 +29,28 @@ export function TelemetryDrawer(props: TelemetryDrawerProps) {
     todayPlays,
     telemetry,
   } = props;
+
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const triggerBtnRef = useRef<HTMLButtonElement | null>(null);
+  const wasOpenRef = useRef(false);
+
+  useEffect(() => {
+    const sheet = document.getElementById('telemetry-sheet');
+    if (sheet) {
+      if (open) {
+        sheet.removeAttribute('inert');
+      } else {
+        sheet.setAttribute('inert', '');
+      }
+    }
+
+    if (open && !wasOpenRef.current) {
+      closeBtnRef.current?.focus({ preventScroll: true });
+    } else if (!open && wasOpenRef.current) {
+      triggerBtnRef.current?.focus({ preventScroll: true });
+    }
+    wasOpenRef.current = open;
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -80,6 +102,7 @@ export function TelemetryDrawer(props: TelemetryDrawerProps) {
                 {refreshing ? 'PINGING...' : 'TEST PING'}
               </button>
               <button
+                ref={closeBtnRef}
                 type="button"
                 class="btn btn-gold btn-sm"
                 onClick={onClose}
@@ -170,7 +193,7 @@ export function TelemetryDrawer(props: TelemetryDrawerProps) {
                 </a>
                 <a
                   class="telemetry-link"
-                  href="https://github.com/parsahp"
+                  href="https://github.com/ParsaHosseinpour"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -201,6 +224,7 @@ export function TelemetryDrawer(props: TelemetryDrawerProps) {
         </div>
 
         <button
+          ref={triggerBtnRef}
           type="button"
           class={open ? 'telemetry-trigger telemetry-trigger--open' : 'telemetry-trigger'}
           onClick={onToggle}

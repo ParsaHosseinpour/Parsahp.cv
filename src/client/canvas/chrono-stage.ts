@@ -18,6 +18,7 @@ import {
   FONT_MONO,
   FONT_PIXEL,
   FONT_SANS,
+  prefersReducedMotion,
   px,
   syncCanvasSize,
 } from './types';
@@ -122,6 +123,12 @@ export class ChronoStage implements StageController {
 
     synth.balanceChime(revealData.errorVal <= 2.5);
     this.emitDraftState();
+    if (prefersReducedMotion()) {
+      this.revealProgress = 1;
+      this.revealStartMs = null;
+      this.render();
+      return;
+    }
     this.startAnimLoop();
   }
 
@@ -766,7 +773,7 @@ export class ChronoStage implements StageController {
     const btnTextColor = isSubmitted
       ? CANVAS_PALETTE.inkMuted
       : isStopMode
-        ? '#FFFFFF'
+        ? '#070914'
         : '#061214';
     const btnGlow = isSubmitted
       ? 'transparent'
@@ -821,7 +828,7 @@ export class ChronoStage implements StageController {
     ctx.fillStyle = isSubmitted
       ? 'rgba(142, 155, 196, 0.7)'
       : isStopMode
-        ? 'rgba(255, 255, 255, 0.82)'
+        ? 'rgba(7, 9, 20, 0.85)'
         : 'rgba(6, 18, 20, 0.72)';
     const subHint = isSubmitted
       ? 'VERIFYING TIME...'

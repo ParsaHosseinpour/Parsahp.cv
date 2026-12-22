@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ChallengeMode, RoundIndex } from '../../shared/protocol';
 
 export interface TopBarRoundTab {
@@ -61,6 +62,27 @@ export function TopBar(props: TopBarProps) {
 
   const freePlayUnlocked = dailyCompleted;
   const displayLiveCount = Math.max(wsConnected ? 1 : 0, activeCount);
+  const [lockNotice, setLockNotice] = useState(false);
+  const lockTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (lockTimerRef.current !== null) {
+        window.clearTimeout(lockTimerRef.current);
+      }
+    };
+  }, []);
+
+  const triggerLockNotice = () => {
+    setLockNotice(true);
+    if (lockTimerRef.current !== null) {
+      window.clearTimeout(lockTimerRef.current);
+    }
+    lockTimerRef.current = window.setTimeout(() => {
+      setLockNotice(false);
+      lockTimerRef.current = null;
+    }, 2600);
+  };
 
   return (
     <>
@@ -181,7 +203,7 @@ export function TopBar(props: TopBarProps) {
             </button>
           </div>
 
-          <div class="topbar-cell">
+          <div class="topbar-cell topbar-cell--mode">
             <div class="mode-switch" role="group" aria-label="Arcade mode">
               <button
                 type="button"
@@ -217,9 +239,15 @@ export function TopBar(props: TopBarProps) {
                 ]
                   .filter(Boolean)
                   .join(' ')}
-                disabled={!freePlayUnlocked}
+                aria-disabled={!freePlayUnlocked}
+                aria-describedby={!freePlayUnlocked ? 'freeplay-lock-hint' : undefined}
                 onClick={() => {
-                  if (freePlayUnlocked) onSelectMode('practice');
+                  if (freePlayUnlocked) {
+                    setLockNotice(false);
+                    onSelectMode('practice');
+                  } else {
+                    triggerLockNotice();
+                  }
                 }}
                 aria-pressed={mode === 'practice'}
                 title={
@@ -258,6 +286,16 @@ export function TopBar(props: TopBarProps) {
                 <span class="round-tab-short">FREE</span>
               </button>
             </div>
+            {!freePlayUnlocked && (
+              <span id="freeplay-lock-hint" class="sr-only">
+                Complete today's 5 stages to unlock Free Play.
+              </span>
+            )}
+            {lockNotice && !freePlayUnlocked && (
+              <span class="topbar-lock-toast" role="status" aria-live="polite">
+                Clear all 5 daily stages to unlock Free Play
+              </span>
+            )}
           </div>
         </div>
       </header>

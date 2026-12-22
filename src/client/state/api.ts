@@ -144,9 +144,27 @@ export class CalibrateSocket {
   private attempt = 0;
   private destroyed = false;
   private readonly callbacks: CalibrateSocketCallbacks;
+  private readonly handleOnline = (): void => {
+    if (this.destroyed) return;
+    this.attempt = 0;
+    this.connect();
+  };
+  private readonly handleVisibility = (): void => {
+    if (this.destroyed || typeof document === 'undefined') return;
+    if (document.visibilityState === 'visible') {
+      this.attempt = 0;
+      this.connect();
+    }
+  };
 
   constructor(callbacks: CalibrateSocketCallbacks) {
     this.callbacks = callbacks;
+    if (typeof window !== 'undefined') {
+      window.addEventListener('online', this.handleOnline);
+    }
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', this.handleVisibility);
+    }
   }
 
   public connect(): void {
@@ -213,6 +231,12 @@ export class CalibrateSocket {
 
   public destroy(): void {
     this.destroyed = true;
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('online', this.handleOnline);
+    }
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', this.handleVisibility);
+    }
     if (this.reconnectTimer !== null && typeof window !== 'undefined') {
       window.clearTimeout(this.reconnectTimer);
       this.reconnectTimer = null;

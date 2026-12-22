@@ -37,8 +37,9 @@
   /* Ink & Rules */
   --ink-primary: #F4F7FF;
   --ink-muted: #93A1CC;
-  --ink-dim: #6674A3;
+  --ink-dim: #7C8AB8;
   --ink-dark: #070914;
+  --ink-on-cherry: #070914;
 
   /* Hard Pixel Cabinet Shadows (Zero soft SaaS blurs, zero glassmorphism) */
   --shadow-cabinet: inset 0 0 0 2px var(--arcade-bezel-hi),
@@ -111,6 +112,11 @@ button:focus-visible,
 a:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
+}
+
+canvas:focus-visible {
+  outline: 2px solid var(--arcade-gold);
+  outline-offset: -3px;
 }
 
 button:disabled {

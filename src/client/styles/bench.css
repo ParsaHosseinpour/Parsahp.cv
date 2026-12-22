@@ -149,10 +149,12 @@
     box-shadow 70ms var(--ease-arcade), color 90ms ease;
 }
 
-.btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 5px 0 var(--arcade-border),
-    inset 0 2px 0 rgba(255, 255, 255, 0.36);
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 0 var(--arcade-border),
+      inset 0 2px 0 rgba(255, 255, 255, 0.36);
+  }
 }
 
 .btn:active:not(:disabled) {
@@ -174,8 +176,10 @@
   color: var(--ink-dark);
 }
 
-.btn-primary:hover:not(:disabled) {
-  background-color: var(--arcade-cyan-hi);
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--arcade-cyan-hi);
+  }
 }
 
 .btn-gold {
@@ -183,8 +187,10 @@
   color: var(--ink-dark);
 }
 
-.btn-gold:hover:not(:disabled) {
-  background-color: var(--arcade-gold-hi);
+@media (hover: hover) and (pointer: fine) {
+  .btn-gold:hover:not(:disabled) {
+    background-color: var(--arcade-gold-hi);
+  }
 }
 
 .btn-emerald {
@@ -192,17 +198,21 @@
   color: var(--ink-dark);
 }
 
-.btn-emerald:hover:not(:disabled) {
-  background-color: var(--arcade-emerald-hi);
+@media (hover: hover) and (pointer: fine) {
+  .btn-emerald:hover:not(:disabled) {
+    background-color: var(--arcade-emerald-hi);
+  }
 }
 
 .btn-cherry {
   background-color: var(--arcade-cherry);
-  color: #FFFFFF;
+  color: var(--ink-on-cherry);
 }
 
-.btn-cherry:hover:not(:disabled) {
-  background-color: var(--arcade-cherry-hi);
+@media (hover: hover) and (pointer: fine) {
+  .btn-cherry:hover:not(:disabled) {
+    background-color: var(--arcade-cherry-hi);
+  }
 }
 
 .btn-secondary {
@@ -212,11 +222,13 @@
     inset 0 2px 0 #3E4D8E;
 }
 
-.btn-secondary:hover:not(:disabled) {
-  background-color: #2C3668;
-  color: var(--arcade-cyan);
-  box-shadow: 0 5px 0 var(--arcade-border),
-    inset 0 2px 0 #5366B3;
+@media (hover: hover) and (pointer: fine) {
+  .btn-secondary:hover:not(:disabled) {
+    background-color: #2C3668;
+    color: var(--arcade-cyan);
+    box-shadow: 0 5px 0 var(--arcade-border),
+      inset 0 2px 0 #5366B3;
+  }
 }
 
 .btn-secondary:active:not(:disabled) {
@@ -232,9 +244,11 @@
   box-shadow: var(--shadow-btn-sm);
 }
 
-.btn-sm:hover:not(:disabled) {
-  box-shadow: 0 4px 0 var(--arcade-border),
-    inset 0 2px 0 rgba(255, 255, 255, 0.3);
+@media (hover: hover) and (pointer: fine) {
+  .btn-sm:hover:not(:disabled) {
+    box-shadow: 0 4px 0 var(--arcade-border),
+      inset 0 2px 0 rgba(255, 255, 255, 0.3);
+  }
 }
 
 .btn-sm:active:not(:disabled) {
@@ -320,6 +334,28 @@
   height: 32px;
   padding: 0 11px;
   border-left: 2px solid #222B54;
+}
+
+.topbar-cell--mode {
+  position: relative;
+}
+
+.topbar-lock-toast {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 25;
+  padding: 6px 10px;
+  background-color: var(--arcade-crt-panel);
+  border: 2px solid var(--arcade-gold);
+  border-radius: var(--radius-pixel);
+  box-shadow: 3px 3px 0 var(--arcade-border);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--arcade-gold);
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .topbar-cell:first-child {
@@ -409,11 +445,13 @@
     box-shadow 70ms var(--ease-arcade), color 90ms ease;
 }
 
-.sound-btn:hover {
-  background-color: #2D386E;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 0 var(--arcade-border),
-    inset 0 2px 0 #5366B3;
+@media (hover: hover) and (pointer: fine) {
+  .sound-btn:hover {
+    background-color: #2D386E;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 0 var(--arcade-border),
+      inset 0 2px 0 #5366B3;
+  }
 }
 
 .sound-btn:active {
@@ -429,10 +467,12 @@
   transform: translateY(2px);
 }
 
-.sound-btn--muted:hover {
-  background-color: #151B38;
-  transform: translateY(1px);
-  box-shadow: 0 2px 0 var(--arcade-border);
+@media (hover: hover) and (pointer: fine) {
+  .sound-btn--muted:hover {
+    background-color: #151B38;
+    transform: translateY(1px);
+    box-shadow: 0 2px 0 var(--arcade-border);
+  }
 }
 
 .sound-icon {
@@ -560,9 +600,11 @@
   border-right: 0;
 }
 
-.round-tab:hover:not(:disabled) {
-  background-color: #1F274D;
-  color: var(--ink-primary);
+@media (hover: hover) and (pointer: fine) {
+  .round-tab:hover:not(:disabled) {
+    background-color: #1F274D;
+    color: var(--ink-primary);
+  }
 }
 
 .round-tab--active {
@@ -737,7 +779,7 @@
 }
 
 .stage-live-readout--danger {
-  color: #FFFFFF;
+  color: var(--ink-on-cherry);
   background-color: var(--arcade-cherry);
   border-color: var(--arcade-border);
   box-shadow: 0 0 12px rgba(255, 42, 109, 0.55);
@@ -948,7 +990,7 @@
 }
 
 .verdict-stamp--recal {
-  color: #FFFFFF;
+  color: var(--ink-on-cherry);
   background-color: var(--arcade-cherry);
 }
 
@@ -983,6 +1025,8 @@
   background-size: 14px 14px;
   overflow-y: auto;
   overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #354175 #0B0E1D;
 }
 
 .receipt-card {
@@ -1173,7 +1217,7 @@
   margin-top: -2px;
   margin-right: -2px;
   pointer-events: none;
-  animation: seal-impact 340ms var(--ease-arcade) 130ms both;
+  animation: seal-impact 260ms var(--ease-arcade) 80ms both;
 }
 
 .cert-seal-svg {
@@ -1221,14 +1265,26 @@
 
 .cert-radar-axis-hit {
   cursor: pointer;
+  outline: none;
 }
 
-.cert-radar-axis-hit:hover .cert-radar-vertex {
-  r: 5.5;
+.cert-radar-focus-ring {
+  opacity: 0;
+  pointer-events: none;
 }
 
-.cert-radar-axis-hit:hover .cert-radar-label {
-  fill: var(--arcade-gold);
+.cert-radar-axis-hit:focus-visible .cert-radar-focus-ring {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cert-radar-axis-hit:hover .cert-radar-vertex {
+    r: 5.5;
+  }
+
+  .cert-radar-axis-hit:hover .cert-radar-label {
+    fill: var(--arcade-gold);
+  }
 }
 
 .cert-radar-label {
@@ -1348,7 +1404,7 @@
   font-size: 8px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #FFFFFF;
+  color: var(--ink-on-cherry);
   white-space: nowrap;
 }
 
@@ -1437,8 +1493,15 @@
   border-bottom: 0;
 }
 
-.cert-row:hover {
-  background-color: #1A2248;
+@media (hover: hover) and (pointer: fine) {
+  .cert-row:hover {
+    background-color: #1A2248;
+  }
+
+  .cert-row:hover .cert-row-chevron {
+    color: var(--arcade-gold);
+    transform: translateX(2px);
+  }
 }
 
 .cert-row-name {
@@ -1554,6 +1617,18 @@
   text-align: right;
   color: var(--ink-primary);
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+}
+
+.cert-row-chevron {
+  width: 7px;
+  height: 11px;
+  color: var(--ink-dim);
+  flex-shrink: 0;
+  transition: transform 100ms var(--ease-arcade), color 100ms ease;
 }
 
 .cert-row-score--pass {
@@ -1679,6 +1754,10 @@
   white-space: nowrap;
 }
 
+.cert-stat-val--cyan {
+  color: var(--arcade-cyan);
+}
+
 .cert-actions {
   display: flex;
   align-items: center;
@@ -1743,15 +1822,17 @@
   text-decoration: none;
 }
 
-.footer-domain:hover {
-  color: var(--arcade-cyan);
+@media (hover: hover) and (pointer: fine) {
+  .footer-domain:hover {
+    color: var(--arcade-cyan);
+  }
 }
 
 .telemetry-trigger {
   display: inline-flex;
   align-items: center;
   gap: 0;
-  height: 24px;
+  height: 26px;
   padding: 0 9px;
   border: 2px solid var(--arcade-border);
   border-radius: 3px;
@@ -1766,9 +1847,11 @@
     transform 70ms var(--ease-arcade);
 }
 
-.telemetry-trigger:hover {
-  background-color: #253061;
-  color: var(--arcade-cyan);
+@media (hover: hover) and (pointer: fine) {
+  .telemetry-trigger:hover {
+    background-color: #253061;
+    color: var(--arcade-cyan);
+  }
 }
 
 .telemetry-trigger:active {
@@ -1807,7 +1890,7 @@
   letter-spacing: 0.04em;
 }
 
-/* Service Diagnostics Sheet Overlay (collapsed max-height: 0 so bench-root never scrolls!) */
+/* Service Diagnostics Sheet Overlay (compositor transform slide so layout never reflows) */
 .telemetry-backdrop {
   position: absolute;
   inset: 0;
@@ -1822,27 +1905,25 @@
   bottom: var(--footer-h);
   z-index: 31;
   background-color: var(--arcade-crt-panel);
-  border-top: 0;
-  box-shadow: none;
-  max-height: 0;
-  overflow: hidden;
-  transform: translateY(14px);
+  border-top: 3px solid var(--arcade-gold);
+  box-shadow: 0 -8px 0 var(--arcade-border);
+  max-height: calc(100% - var(--topbar-h) - var(--footer-h) - 8px);
+  overflow-y: auto;
+  transform: translateY(105%);
   opacity: 0;
-  transition: transform 180ms var(--ease-arcade), opacity 150ms ease,
-    max-height 180ms var(--ease-arcade);
+  transition: transform 220ms cubic-bezier(0.32, 0.72, 0, 1), opacity 160ms ease,
+    visibility 0s linear 220ms;
   pointer-events: none;
   visibility: hidden;
 }
 
 .telemetry-sheet--open {
-  border-top: 3px solid var(--arcade-gold);
-  box-shadow: 0 -8px 0 var(--arcade-border);
-  max-height: calc(100% - var(--topbar-h) - var(--footer-h) - 8px);
-  overflow-y: auto;
   transform: translateY(0);
   opacity: 1;
   pointer-events: auto;
   visibility: visible;
+  transition: transform 220ms cubic-bezier(0.32, 0.72, 0, 1), opacity 160ms ease,
+    visibility 0s linear 0s;
 }
 
 .telemetry-inner {
@@ -2010,10 +2091,12 @@
   transition: background-color 90ms ease, color 90ms ease, transform 70ms var(--ease-arcade);
 }
 
-.telemetry-link:hover {
-  background-color: #2D386E;
-  color: var(--arcade-gold);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .telemetry-link:hover {
+    background-color: #2D386E;
+    color: var(--arcade-gold);
+    transform: translateY(-1px);
+  }
 }
 
 .telemetry-link:active {
@@ -2117,9 +2200,9 @@
 
 @media (max-width: 768px) {
   :root {
-    --topbar-h: 46px;
+    --topbar-h: 48px;
     --rail-h: 38px;
-    --footer-h: 32px;
+    --footer-h: 36px;
   }
 
   .topbar {
@@ -2256,6 +2339,10 @@
     padding: 0 10px;
   }
 
+  .telemetry-trigger {
+    height: 28px;
+  }
+
   .footer-credit {
     display: none;
   }
@@ -2323,17 +2410,17 @@
   }
 
   .sound-btn {
-    padding: 0 6px;
-    height: 26px;
+    padding: 0 7px;
+    height: 30px;
   }
 
   .mode-switch {
-    height: 26px;
+    height: 30px;
   }
 
   .mode-switch-btn {
-    padding: 0 5px;
-    font-size: 6.5px;
+    padding: 0 6px;
+    font-size: 7px;
     gap: 3px;
   }
 
@@ -2456,17 +2543,28 @@
 
   .cert-barcode-cluster {
     width: 100%;
-    justify-content: space-between;
+    flex-direction: column;
+    align-items: stretch;
     gap: 10px;
   }
 
+  .cert-barcode-box {
+    align-self: center;
+    align-items: center;
+  }
+
   .cert-barcode-svg {
-    width: 106px;
+    width: 132px;
     height: 22px;
   }
 
   .cert-career-stats {
-    padding-left: 10px;
+    width: 100%;
+    justify-content: space-between;
+    padding-left: 0;
+    padding-top: 8px;
+    border-left: 0;
+    border-top: 1.5px solid #242E5C;
     gap: 10px;
   }
 
@@ -2487,9 +2585,16 @@
 @media (prefers-reduced-motion: reduce) {
   .led-pip,
   .presence-country,
+  .sound-btn,
+  .mode-switch-btn,
   .telemetry-sheet,
+  .telemetry-trigger,
+  .telemetry-link,
   .btn,
   .round-tab,
+  .cert-row,
+  .cert-row-chevron,
+  .cert-radar-label,
   .verdict-stamp,
   .receipt-card,
   .cert-seal-wrap {
